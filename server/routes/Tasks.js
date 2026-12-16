@@ -18,13 +18,9 @@ tasksRoute.post("/", (req, res) => {
     ],
     (err, results) => {
       if (err) {
-        console.log(err);
-        return res.json({
-          status: "error",
-          error: err,
-        });
+        console.error(err);
+        return res.status(500).json({ status: "error", error: "internal error" });
       }
-      console.log(results);
       return res.json({
         status: "ok",
         taskid: results.insertId
@@ -39,13 +35,9 @@ tasksRoute.get("/:id", (req, res) => {
     [req.params.id],
     (err, results, fields) => {
       if (err) {
-        console.log(err);
-        return res.json({
-          status: "error",
-          error: err,
-        });
+        console.error(err);
+        return res.status(500).json({ status: "error", error: "internal error" });
       }
-      console.log(results);
       return res.json({
         status: "ok",
         task: results,

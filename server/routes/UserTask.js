@@ -2,21 +2,23 @@ const db = require('../dbConnection');
 const express = require('express');
 const UserTaskRoute = express.Router();
 
+// The user is always the authenticated one (req.userId), never taken from the body.
 UserTaskRoute.post('/', (req, res) => {
-    if (!req.body.userid || !req.body.taskid) {
-        return res.json({
+    if (!req.body.taskid) {
+        return res.status(400).json({
             status: 'error',
             error: 'invalid body'
         })
     }
 
     db.query('INSERT INTO EVENTS (USER_ID, TASK_ID, CREATED_ON, LAST_MODIFIED) VALUES ( ?, ?, ?, ?);',
-        [req.body.userid, req.body.taskid, new Date(), new Date()],
+        [req.userId, req.body.taskid, new Date(), new Date()],
         (err) => {
             if(err) {
-                return res.json({
+                console.error(err);
+                return res.status(500).json({
                     status: 'error',
-                    error: err
+                    error: 'internal error'
                 })
             }
             return res.json({
@@ -28,19 +30,14 @@ UserTaskRoute.post('/', (req, res) => {
 })
 
 UserTaskRoute.get('/', (req, res) => {
-    if(!req.body.userid) {
-        return res.json({
-            status: 'error',
-            error: 'missing userid'
-        });
-    }
     db.query('SELECT * from EVENTS WHERE USER_ID = ?;',
-        [req.body.userid],
-        (err, results, fields) => {
+        [req.userId],
+        (err, results) => {
             if(err) {
-                return res.json({
+                console.error(err);
+                return res.status(500).json({
                     status: 'error',
-                    error: err
+                    error: 'internal error'
                 });
             }
             return res.json({

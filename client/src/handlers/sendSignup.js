@@ -1,7 +1,8 @@
 import fetch from "node-fetch";
+import { API_URL } from "./api";
 
 const sendSignup = async (username, password, first, last, email) => {
-  const userCreationData = await fetch("http://localhost:3030/user", {
+  const userCreationData = await fetch(`${API_URL}/user`, {
     method: "POST",
     headers: {
       'Accept': 'application/json',
@@ -20,22 +21,17 @@ const sendSignup = async (username, password, first, last, email) => {
     return false;
   }
 
-  const userData = await fetch(`http://localhost:3030/user/${username}`);
-  const userResponse = await userData.json();
-
-  const userLoginData = await fetch("http://localhost:3030/login", {
+  const userLoginData = await fetch(`${API_URL}/login/register`, {
     method: "POST",
     headers: {
       'Accept': 'application/json',
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify({
-      userid: userResponse.user["ID"],
-      password: password
-    })
+    body: JSON.stringify({ username, password })
   });
+  const userLoginResponse = await userLoginData.json();
 
-  if (userLoginData.status === "error") {
+  if (userLoginResponse.status !== "ok") {
     return false;
   }
   return true;

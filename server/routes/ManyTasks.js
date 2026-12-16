@@ -25,10 +25,8 @@ ManyTasksRoute.get('/many', (req, res) => {
         [req.body.tasks],
         (err, results, fields) => {
             if (err) {
-                return res.json({
-                    status: 'error',
-                    error: err
-                })
+                console.error(err);
+                return res.status(500).json({ status: 'error', error: 'internal error' })
             }
             return res.json({
                 status: 'ok',

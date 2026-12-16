@@ -14,7 +14,7 @@ const ManageTask = (props) => {
     <Layout.Content>
       <Row>
         <Col>
-          <Table dataSource={} ></Table>
+          <Table dataSource={data || []} ></Table>
         </Col>
       </Row>
     </Layout.Content>

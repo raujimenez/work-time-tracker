@@ -1,4 +1,5 @@
 import fetch from "node-fetch";
+import { API_URL, authHeaders } from "./api";
 
 const sendDevTask = async (
   title,
@@ -8,12 +9,9 @@ const sendDevTask = async (
   startTime,
   userid
 ) => {
-  const taskResponse = await fetch("http://localhost:3030/tasks/", {
+  const taskResponse = await fetch(`${API_URL}/tasks/`, {
     method: "POST",
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    },
+    headers: authHeaders(),
     body: JSON.stringify({
       title: title,
       description: description,
@@ -31,16 +29,12 @@ const sendDevTask = async (
   if (taskJson.status !== 'ok') {
     return;
   } 
-  const userTaskResponse = await fetch(`http://localhost:3030/userTasks`, {
+  const userTaskResponse = await fetch(`${API_URL}/userTask`, {
     method: 'POST',
-    headers: {
-      'Accept': 'application/json',
-      'Content-Type': 'application/json'
-    },
-    body: {
-      userid: localStorage.getItem('userid'),
+    headers: authHeaders(),
+    body: JSON.stringify({
       taskid: taskJson.taskid
-    }
+    })
   });
 
   if (!userTaskResponse) {
