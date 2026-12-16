@@ -10,7 +10,8 @@ const str = (v) => (typeof v === "string" && v ? v : null);
 
 // Signup: creates USER and USER_LOGIN together in one transaction.
 userRoute.post("/", async (req, res) => {
-  const { username, password } = req.body;
+  const body = req.body || {};
+  const { username, password } = body;
   if (!str(username) || !str(password)) {
     return res.status(400).json({ status: "error", error: "invalid username or password" });
   }
@@ -20,7 +21,7 @@ userRoute.post("/", async (req, res) => {
     await withTransaction(async (q) => {
       const result = await q(
         "INSERT INTO USER (USERNAME, FIRST, LAST, EMAIL) VALUES ( ?, ?, ?, ? );",
-        [username, str(req.body.first), str(req.body.last), str(req.body.email)]
+        [username, str(body.first), str(body.last), str(body.email)]
       );
       await q("INSERT INTO USER_LOGIN (USER_ID, PASSWORD, SALT) VALUES ( ?, ?, ? )", [
         result.insertId,

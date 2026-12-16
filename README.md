@@ -26,7 +26,7 @@ Ensure you have nodeJS installed on your system.
  - Creating Front end
     - `cd ./client`
     - `npm ci`
-    - Optionally set `VITE_API_URL (in `client/.env`)` if the server is not at `http://localhost:3030`
+    - Optionally set `VITE_API_URL` (in `client/.env`) if the server is not at `http://localhost:3030`
     - `npm run start` to get started on local environment (http://localhost:3000)
     - `npm run build` to build files to `client/dist`
 

@@ -9,18 +9,20 @@ const tasksRoute = express.Router();
 tasksRoute.use("/users", ManyTasksRoute);
 
 const bit = (v) => (typeof v === "boolean" ? (v ? 1 : 0) : null);
+const str = (v) => (typeof v === "string" && v ? v : null);
 
 // Creates the task and links it to the caller in one transaction.
 tasksRoute.post("/", async (req, res) => {
+  const body = req.body || {};
   try {
     const taskId = await withTransaction(async (q) => {
       const result = await q(
         "INSERT INTO TASKS (TITLE, DESCRIPTION, PR_SUBMITTED, PR_REVIEWED) VALUES (?, ?, ?, ?)",
         [
-          req.body.title ? req.body.title : null,
-          req.body.description ? req.body.description : null,
-          bit(req.body.prsubmitted),
-          bit(req.body.prreviewed),
+          str(body.title),
+          str(body.description),
+          bit(body.prsubmitted),
+          bit(body.prreviewed),
         ]
       );
       await q(

@@ -11,11 +11,14 @@ import CreateTask from "./components/tasks/CreateTask";
 import CreateTaskDevelopment from "./components/tasks/CreateTaskDevelopment";
 import ManageTask from "./components/tasks/ManageTask";
 
+const isLoggedIn = () =>
+  localStorage.getItem("loggedin") === "true" && Boolean(localStorage.getItem("token"));
+
 const RequireAuth = ({ children }) =>
-  localStorage.getItem("loggedin") === "true" ? children : <Navigate to="/login" replace />;
+  isLoggedIn() ? children : <Navigate to="/login" replace />;
 
 const RedirectIfLoggedIn = ({ children }) =>
-  localStorage.getItem("loggedin") === "true" ? <Navigate to="/dashboard" replace /> : children;
+  isLoggedIn() ? <Navigate to="/dashboard" replace /> : children;
 
 function App() {
   return (
