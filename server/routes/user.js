@@ -1,45 +1,48 @@
 const express = require("express");
+const bcrypt = require("bcrypt");
 const userRoute = express.Router();
 const db = require("../dbConnection.js");
 const { requireAuth } = require("../auth");
+const { withTransaction } = require("../tx");
 
-userRoute.post("/", (req, res) => {
-  if (!req.body.username) {
-    return res.json({
-      status: "error",
-      error: "invalid username",
-    });
+const saltRounds = 10;
+const str = (v) => (typeof v === "string" && v ? v : null);
+
+// Signup: creates USER and USER_LOGIN together in one transaction.
+userRoute.post("/", async (req, res) => {
+  const { username, password } = req.body;
+  if (!str(username) || !str(password)) {
+    return res.status(400).json({ status: "error", error: "invalid username or password" });
   }
-  db.query(
-    " INSERT INTO USER (USERNAME, FIRST, LAST, EMAIL) VALUES ( ?, ?, ?, ? );",
-    [
-      req.body.username,
-      req.body.first ? req.body.first : null,
-      req.body.last ? req.body.last : null,
-      req.body.email ? req.body.email : null,
-    ],
-    (err) => {
-      if (err) {
-        console.error(err);
-        return res.status(400).json({
-          status: "error",
-          error: "could not create user",
-        });
-      }
-      return res.json({ status: "ok" });
+  try {
+    const salt = await bcrypt.genSalt(saltRounds);
+    const hash = await bcrypt.hash(password, salt);
+    await withTransaction(async (q) => {
+      const result = await q(
+        "INSERT INTO USER (USERNAME, FIRST, LAST, EMAIL) VALUES ( ?, ?, ?, ? );",
+        [username, str(req.body.first), str(req.body.last), str(req.body.email)]
+      );
+      await q("INSERT INTO USER_LOGIN (USER_ID, PASSWORD, SALT) VALUES ( ?, ?, ? )", [
+        result.insertId,
+        hash,
+        salt,
+      ]);
+    });
+    return res.json({ status: "ok" });
+  } catch (err) {
+    console.error(err);
+    if (err && err.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({ status: "error", error: "could not create user" });
     }
-  );
+    return res.status(500).json({ status: "error", error: "internal error" });
+  }
 });
 
 userRoute.get("/:username", requireAuth, (req, res) => {
-  if (!req.params.username) {
-    return res.json({ status: "error", error: "missing username" });
-  }
-
   db.query(
     "SELECT * FROM USER WHERE USERNAME = ? ;",
     [req.params.username],
-    (err, results, fields) => {
+    (err, results) => {
       if (err) {
         console.error(err);
         return res.status(500).json({ status: "error", error: "internal error" });
@@ -47,10 +50,7 @@ userRoute.get("/:username", requireAuth, (req, res) => {
       if (results.length === 0 || results[0].ID !== req.userId) {
         return res.status(403).json({ status: "error", error: "forbidden" });
       }
-      return res.json({
-        status: "ok",
-        user: results[0],
-      });
+      return res.json({ status: "ok", user: results[0] });
     }
   );
 });

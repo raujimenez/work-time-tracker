@@ -8,17 +8,21 @@ if (!secret) {
 }
 
 const signToken = (userId) =>
-    jwt.sign({ sub: userId }, secret, { expiresIn: process.env.JWT_EXPIRES_IN || '12h' });
+    jwt.sign({ sub: userId }, secret, { algorithm: 'HS256', expiresIn: process.env.JWT_EXPIRES_IN || '12h' });
 
 // Requires "Authorization: Bearer <token>"; sets req.userId.
 const requireAuth = (req, res, next) => {
     const header = req.headers.authorization || '';
-    const match = header.match(/^Bearer (.+)$/);
+    const match = header.match(/^Bearer +(.+)$/i);
     if (!match) {
         return res.status(401).json({ status: 'error', error: 'unauthorized' });
     }
     try {
-        req.userId = jwt.verify(match[1], secret).sub;
+        const payload = jwt.verify(match[1], secret, { algorithms: ['HS256'] });
+        if (payload.sub === undefined || payload.exp === undefined) {
+            throw new Error('missing claims');
+        }
+        req.userId = payload.sub;
         return next();
     } catch (e) {
         return res.status(401).json({ status: 'error', error: 'unauthorized' });

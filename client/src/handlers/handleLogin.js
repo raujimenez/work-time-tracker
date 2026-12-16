@@ -1,16 +1,11 @@
-import fetch from 'node-fetch';
-import { API_URL } from './api';
+import { apiFetch } from './api';
 
 const handleLogin = async (username, password) => {
-  const loginData = await fetch(`${API_URL}/login`, {
+  const loginResponse = await apiFetch('/login', {
     method: 'POST',
-    headers: {
-      'Accept': 'application/json',
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ username, password })
+    auth: false,
+    body: { username, password },
   });
-  const loginResponse = await loginData.json();
 
   if(loginResponse.status === 'ok') {
     const user = loginResponse.user;

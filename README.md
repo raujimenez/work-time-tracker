@@ -10,7 +10,7 @@ I use this to help me automate my End of Day status messages while I am internin
  - `./server` 
     - contains the api endpoints for the server (ExpressJS) to connect to the database
  - `./client` 
-    - contains web application (React + antd) that will be served to users
+    - contains web application (React 18 + antd 5, built with Vite) that will be served to users
 
 ## Building Project:
 Ensure you have nodeJS installed on your system.
@@ -19,17 +19,17 @@ Ensure you have nodeJS installed on your system.
     - run `./database/initializeDev.sql` to initialize database in dev environment.
  - Creating Server
     - `cd ./server`
-    - `npm i`
+    - `npm ci`
     - Create a copy of the `template.env` and place it in your `./server` file named as `.env`
     - Fill in fields in `./server/.env`. `JWT_SECRET` is required (the server refuses to start without it, e.g. `openssl rand -hex 32`); `CLIENT_ORIGIN` is the only origin allowed by CORS (default `http://localhost:3000`)
     - `node app.js` to run the server
  - Creating Front end
     - `cd ./client`
-    - `npm i`
-    - Optionally set `REACT_APP_API_URL` if the server is not at `http://localhost:3030`
-    - `npm run start` to get started on local environment
-    - `npm run build` to build files to server
+    - `npm ci`
+    - Optionally set `VITE_API_URL (in `client/.env`)` if the server is not at `http://localhost:3030`
+    - `npm run start` to get started on local environment (http://localhost:3000)
+    - `npm run build` to build files to `client/dist`
 
 
 ## Auth:
-`POST /login` with `{username, password}` returns `{token, user}`. Send the token as `Authorization: Bearer <token>` on `/tasks`, `/userTask` and `GET /user/:username`. `POST /login/register` sets a password for a newly created user.
+`POST /user` creates the user and its login in one transaction (`{username, password, first?, last?, email?}`). `POST /login` with `{username, password}` returns `{token, user}`. Send the token as `Authorization: Bearer <token>` on `/tasks`, `/userTask` and `GET /user/:username`. `POST /tasks` creates a task linked to the caller; tasks are only readable by the user they are linked to (`GET /tasks/:id`, `POST /tasks/users/many`, `GET /userTask`). Requires Node 18+.

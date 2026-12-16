@@ -1,22 +1,19 @@
 import React from "react";
-import { Link, useHistory } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { Row, Col, Layout, Input, Card, Typography, Button } from "antd";
 
-import { ReactComponent as DeveloperActivity } from "../../svg/DeveloperActivity.svg";
-import { ReactComponent as Meeting } from "../../svg/Meeting.svg";
-import { ReactComponent as SomethingElse } from "../../svg/SomethingElse.svg";
+import DeveloperActivity from "../../svg/DeveloperActivity.svg?react";
+import Meeting from "../../svg/Meeting.svg?react";
+import SomethingElse from "../../svg/SomethingElse.svg?react";
 
 const imageStyles = {
   paddingTop: "10%",
 };
 
 const CreateTask = (props) => {
-  const history = useHistory();
+  const navigate = useNavigate();
 
-  if(localStorage.getItem('loggedin') !== 'true') {
-    history.push('/login');
-  }
 
   return (
     <Layout.Content>
@@ -65,7 +62,7 @@ const CreateTask = (props) => {
 
       <Row justify="space-around">
         <Col>
-          <Button onClick={() => history.push('/dashboard')}>Back</Button>
+          <Button onClick={() => navigate('/dashboard')}>Back</Button>
         </Col>
       </Row>
     </Layout.Content>

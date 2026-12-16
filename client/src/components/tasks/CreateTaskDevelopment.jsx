@@ -1,7 +1,6 @@
 import React, { useState } from "react";
-import { Link, useHistory } from "react-router-dom";
-import CreateTask from "./CreateTask";
-import moment from "moment";
+import { Link } from "react-router-dom";
+import dayjs from "dayjs";
 
 import {
   Row,
@@ -17,14 +16,10 @@ import {
 } from "antd";
 
 import sendDevTask from "../../handlers/sendDevTask";
-import { ReactComponent as DevelopmentCreateTask } from "../../svg/DevelopmentCreateTask.svg";
+import DevelopmentCreateTask from "../../svg/DevelopmentCreateTask.svg?react";
 
 const CreateTaskDevelopment = (props) => {
-  const history = useHistory();
 
-  if (localStorage.getItem("loggedin") !== "true") {
-    history.push("/login");
-  }
 
   const [isJiraTicket, setIsJiraTicket] = useState(true);
   const [jiraTicketId, setJiraTicketId] = useState("");
@@ -32,7 +27,7 @@ const CreateTaskDevelopment = (props) => {
   const [description, setDescription] = useState("");
   const [prsubmitted, setPrsubmitted] = useState(false);
   const [prreviewed, setPrreviewed] = useState(false);
-  const [startTime, setStartTime] = useState(moment());
+  const [startTime, setStartTime] = useState(dayjs());
   return (
     <Layout.Content style={{ padding: "25px" }}>
       <Row style={{ paddingTop: "2vh" }}>
@@ -130,14 +125,13 @@ const CreateTaskDevelopment = (props) => {
                   />
                 </Col>
                 <Col style={{ paddingLeft: "20px" }}>
-                  <Tag
-                    visible={isJiraTicket && jiraTicketId !== ""}
-                    color="#108ee9"
-                  >
-                    <Typography.Text style={{ color: "white" }}>
-                      {jiraTicketId}
-                    </Typography.Text>
-                  </Tag>
+                  {isJiraTicket && jiraTicketId !== "" && (
+                    <Tag color="#108ee9">
+                      <Typography.Text style={{ color: "white" }}>
+                        {jiraTicketId}
+                      </Typography.Text>
+                    </Tag>
+                  )}
                 </Col>
               </Row>
             </Form.Item>
@@ -154,7 +148,6 @@ const CreateTaskDevelopment = (props) => {
                 format="HH:mm"
                 value={startTime}
                 onChange={(time) => setStartTime(time)}
-                defaultOpenValue={startTime}
               />
             </Form.Item>
             <Form.Item>
@@ -173,10 +166,8 @@ const CreateTaskDevelopment = (props) => {
                           ? jiraTicketId.concat([": " + title]).substr(0, 100)
                           : title.substr(0, 100),
                         description,
-                        startTime,
                         prsubmitted,
-                        prreviewed,
-                        localStorage.getItem("userid")
+                        prreviewed
                       );
                     }}
                   >

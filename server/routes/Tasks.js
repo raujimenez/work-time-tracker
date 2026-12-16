@@ -1,5 +1,6 @@
 const db = require("../dbConnection");
 const express = require("express");
+const { withTransaction } = require("../tx");
 
 const ManyTasksRoute = require("./ManyTasks");
 
@@ -7,41 +8,45 @@ const tasksRoute = express.Router();
 
 tasksRoute.use("/users", ManyTasksRoute);
 
-tasksRoute.post("/", (req, res) => {
+const bit = (v) => (typeof v === "boolean" ? (v ? 1 : 0) : null);
+
+// Creates the task and links it to the caller in one transaction.
+tasksRoute.post("/", async (req, res) => {
+  try {
+    const taskId = await withTransaction(async (q) => {
+      const result = await q(
+        "INSERT INTO TASKS (TITLE, DESCRIPTION, PR_SUBMITTED, PR_REVIEWED) VALUES (?, ?, ?, ?)",
+        [
+          req.body.title ? req.body.title : null,
+          req.body.description ? req.body.description : null,
+          bit(req.body.prsubmitted),
+          bit(req.body.prreviewed),
+        ]
+      );
+      await q(
+        "INSERT INTO EVENTS (USER_ID, TASK_ID, CREATED_ON, LAST_MODIFIED) VALUES ( ?, ?, ?, ?);",
+        [req.userId, result.insertId, new Date(), new Date()]
+      );
+      return result.insertId;
+    });
+    return res.json({ status: "ok", taskid: taskId });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ status: "error", error: "internal error" });
+  }
+});
+
+// Only tasks linked to the caller are visible.
+tasksRoute.get("/:id", (req, res) => {
   db.query(
-    "INSERT INTO TASKS (TITLE, DESCRIPTION, PR_SUBMITTED, PR_REVIEWED) VALUES (?, ?, ?, ?)",
-    [
-      req.body.title ? req.body.title : null,
-      req.body.description ? req.body.description : null,
-      !req.body.prsubmitted ? null : req.body.prsubmitted === true ? 1 : 0,
-      !req.body.prreviewed ? null : req.body.prreviewed === true ? 1 : 0,
-    ],
+    "SELECT T.* FROM TASKS T JOIN EVENTS E ON E.TASK_ID = T.ID AND E.USER_ID = ? WHERE T.ID = ?",
+    [req.userId, req.params.id],
     (err, results) => {
       if (err) {
         console.error(err);
         return res.status(500).json({ status: "error", error: "internal error" });
       }
-      return res.json({
-        status: "ok",
-        taskid: results.insertId
-      });
-    }
-  );
-});
-
-tasksRoute.get("/:id", (req, res) => {
-  db.query(
-    "SELECT * FROM TASKS WHERE ID = ?",
-    [req.params.id],
-    (err, results, fields) => {
-      if (err) {
-        console.error(err);
-        return res.status(500).json({ status: "error", error: "internal error" });
-      }
-      return res.json({
-        status: "ok",
-        task: results,
-      });
+      return res.json({ status: "ok", task: results });
     }
   );
 });

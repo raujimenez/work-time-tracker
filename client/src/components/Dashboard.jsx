@@ -1,19 +1,15 @@
 import React from "react";
-import { Link, useHistory } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Layout, Card, Row, Col, Typography } from "antd";
-import { ReactComponent as TimeManagement } from "../svg/TimeManagement.svg";
-import { ReactComponent as CreateTasks } from "../svg/CreateTasks.svg";
-import { ReactComponent as ViewData } from "../svg/ViewData.svg";
+import TimeManagement from "../svg/TimeManagement.svg?react";
+import CreateTasks from "../svg/CreateTasks.svg?react";
+import ViewData from "../svg/ViewData.svg?react";
 
 const imageStyles = {
   paddingTop: "10%",
 };
 
 const Dashboard = (params) => {
-  const history = useHistory();
-  if(localStorage.getItem('loggedin') !== 'true'){
-    history.push('/login')
-  }
 
   return (
     <Layout.Content style={{marginTop: '20px'}}>
