@@ -1,44 +1,18 @@
-import fetch from "node-fetch";
+import { apiFetch } from "./api";
 
 const sendSignup = async (username, password, first, last, email) => {
-  const userCreationData = await fetch("http://localhost:3030/user", {
+  const response = await apiFetch("/user", {
     method: "POST",
-    headers: {
-      'Accept': 'application/json',
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
+    auth: false,
+    body: {
       username,
+      password,
       first: first ? first : null,
       last: last ? last : null,
       email: email ? email : null,
-    }),
-  });
-  const userCreationResponse = await userCreationData.json();
-
-  if (userCreationResponse.status === "error") {
-    return false;
-  }
-
-  const userData = await fetch(`http://localhost:3030/user/${username}`);
-  const userResponse = await userData.json();
-
-  const userLoginData = await fetch("http://localhost:3030/login", {
-    method: "POST",
-    headers: {
-      'Accept': 'application/json',
-      'Content-Type': 'application/json'
     },
-    body: JSON.stringify({
-      userid: userResponse.user["ID"],
-      password: password
-    })
   });
-
-  if (userLoginData.status === "error") {
-    return false;
-  }
-  return true;
+  return response.status === "ok";
 };
 
 export default sendSignup;

@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { Link, useHistory } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { Button, Form, Input, Row, Col, Layout, Typography } from "antd";
 
-import { ReactComponent as CreateAccountSvg } from "../../svg/CreateAccount.svg";
+import CreateAccountSvg from "../../svg/CreateAccount.svg?react";
 import sendSignup from "../../handlers/sendSignup.js";
 
 const Signup = () => {
@@ -12,11 +12,8 @@ const Signup = () => {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
-  const history = useHistory();
+  const navigate = useNavigate();
 
-  if(localStorage.getItem('loggedin') === 'true') {
-    history.push("/dashboard");
-  }
 
   return (
     <Layout.Content>
@@ -112,7 +109,7 @@ const Signup = () => {
                           email
                         )
                       ) {
-                        history.push("/login");
+                        navigate("/login");
                       }
                     }}
                   >

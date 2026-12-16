@@ -1,18 +1,15 @@
 import React, { useState } from "react";
-import { Link, useHistory } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Form, Button, Input, Layout, Typography, Row, Col } from "antd";
 
-import { ReactComponent as LoginSvg} from '../../svg/Login.svg'
+import LoginSvg from '../../svg/Login.svg?react';
 import handleLogin from "../../handlers/handleLogin";
 
 const Login = (props) => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   
-  if(localStorage.getItem('loggedin') === 'true') {
-    history.push("/dashboard");
-  }
   
   return (
     <React.Fragment>
@@ -66,7 +63,7 @@ const Login = (props) => {
                     type="primary"
                     onClick={async () => {
                       if (await handleLogin(username, password)) {
-                        history.push("/dashboard");
+                        navigate("/dashboard");
                       }
                     }}
                   >
